@@ -7,6 +7,8 @@ import { ParameterSlider } from "@/components/ParameterSlider";
 import { ParameterMotionLab } from "@/components/ParameterMotionLab";
 import { ProbabilityGraph } from "@/components/ProbabilityGraph";
 import { DistributionChangePanel } from "@/components/DistributionChangePanel";
+import { DistributionUnderstandingLab } from "@/components/DistributionUnderstandingLab";
+import { getParameterMeaning } from "@/lib/distributionPedagogy";
 
 const compactNumber = (value: number) => {
   if (Number.isNaN(value)) return "undefined";
@@ -32,10 +34,12 @@ export function ParameterPlayground() {
   );
   const [valuesById, setValuesById] = useState<Record<string, Params>>({});
   const [baselineById, setBaselineById] = useState<Record<string, Params>>({});
+  const [motionInProgress, setMotionInProgress] = useState(false);
   const params = valuesById[id] ?? defaults;
   const baselineParams = baselineById[id] ?? null;
 
   const captureBaseline = () => setBaselineById((current) => ({ ...current, [id]: { ...params } }));
+  const beginInteraction = () => { captureBaseline(); setMotionInProgress(true); };
 
   const setParam = (key: string, value: number) =>
     setValuesById((current) => ({
@@ -92,11 +96,13 @@ export function ParameterPlayground() {
               <ParameterSlider
                 key={parameter.key}
                 label={parameter.label}
+                description={getParameterMeaning(distribution.id, parameter.key)}
                 value={params[parameter.key]}
                 min={parameter.min}
                 max={parameter.max}
                 step={parameter.step}
-                onInteractionStart={captureBaseline}
+                onInteractionStart={beginInteraction}
+                onInteractionEnd={() => setMotionInProgress(false)}
                 onChange={(value) => setParam(parameter.key, value)}
               />
             ))
@@ -108,7 +114,7 @@ export function ParameterPlayground() {
         </div>
 
         <div className="mb-5">
-          <ParameterMotionLab parameters={distribution.parameters} params={params} onBeforeChange={captureBaseline} onChange={setParam} />
+          <ParameterMotionLab parameters={distribution.parameters} params={params} onBeforeChange={captureBaseline} onChange={setParam} onAnimationChange={setMotionInProgress} />
         </div>
 
         <div className="min-w-0 overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 p-5 text-white shadow-lg shadow-blue-500/15">
@@ -131,6 +137,7 @@ export function ParameterPlayground() {
             distribution={distribution}
             params={params}
             baselineParams={baselineParams}
+            motionInProgress={motionInProgress}
             view="density"
             interval={[Number.NaN, Number.NaN]}
           />
@@ -138,6 +145,10 @@ export function ParameterPlayground() {
 
         <div className="mt-5">
           <DistributionChangePanel distribution={distribution} before={baselineParams} after={params} />
+        </div>
+
+        <div className="mt-5">
+          <DistributionUnderstandingLab distribution={distribution} params={params} />
         </div>
 
         <div className="mt-5 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">

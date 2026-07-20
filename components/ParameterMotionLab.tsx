@@ -10,6 +10,7 @@ interface ParameterMotionLabProps {
   params: Params;
   onBeforeChange: () => void;
   onChange: (key: string, value: number) => void;
+  onAnimationChange?: (active: boolean) => void;
 }
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -24,7 +25,7 @@ function pointOnRange(parameter: ParameterDefinition, ratio: number) {
   return roundToStep(parameter.min + (parameter.max - parameter.min) * ratio, parameter);
 }
 
-export function ParameterMotionLab({ parameters, params, onBeforeChange, onChange }: ParameterMotionLabProps) {
+export function ParameterMotionLab({ parameters, params, onBeforeChange, onChange, onAnimationChange }: ParameterMotionLabProps) {
   const reducedMotion = useReducedMotion();
   const [selectedKey, setSelectedKey] = useState(parameters[0]?.key ?? "");
   const [animating, setAnimating] = useState(false);
@@ -54,6 +55,7 @@ export function ParameterMotionLab({ parameters, params, onBeforeChange, onChang
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     frameRef.current = null;
     setAnimating(false);
+    onAnimationChange?.(false);
   };
 
   const setQuickValue = (ratio: number | "default") => {
@@ -87,12 +89,14 @@ export function ParameterMotionLab({ parameters, params, onBeforeChange, onChang
 
     if (reducedMotion) {
       onChange(parameter.key, target);
+      onAnimationChange?.(false);
       return;
     }
 
     const startedAt = performance.now();
     const duration = 1500;
     setAnimating(true);
+    onAnimationChange?.(true);
     const tick = (now: number) => {
       const t = Math.min(1, (now - startedAt) / duration);
       // An emphatic ease makes the change easy to track without endlessly looping.
@@ -102,6 +106,7 @@ export function ParameterMotionLab({ parameters, params, onBeforeChange, onChang
       else {
         frameRef.current = null;
         setAnimating(false);
+        onAnimationChange?.(false);
       }
     };
     frameRef.current = requestAnimationFrame(tick);

@@ -17,6 +17,7 @@ interface ProbabilityGraphProps {
   view: "density" | "cdf";
   interval: [number, number];
   baselineParams?: Params | null;
+  motionInProgress?: boolean;
 }
 
 interface ChartPoint {
@@ -69,7 +70,7 @@ function ChartTooltip({
   );
 }
 
-export function ProbabilityGraph({ distribution, params, view, interval, baselineParams }: ProbabilityGraphProps) {
+export function ProbabilityGraph({ distribution, params, view, interval, baselineParams, motionInProgress = false }: ProbabilityGraphProps) {
   const reactId = useId().replace(/:/g, "");
   const reducedMotion = useReducedMotion();
   const baseDomain = distribution.domain(params);
@@ -78,6 +79,7 @@ export function ProbabilityGraph({ distribution, params, view, interval, baselin
   const [showGuides, setShowGuides] = useState(true);
 
   const hasComparison = Boolean(baselineParams && distribution.parameters.some(parameter => baselineParams[parameter.key] !== params[parameter.key]));
+  const chartAnimationActive = !reducedMotion && hasComparison && !motionInProgress;
   const comparisonDomain = useMemo<[number, number]>(() => {
     const current = distribution.domain(params);
     if (!hasComparison || !baselineParams) return current;
@@ -168,6 +170,7 @@ export function ProbabilityGraph({ distribution, params, view, interval, baselin
           <span className="hidden h-4 w-px bg-slate-200 dark:bg-white/10 sm:block" />
           <span className="hidden text-xs font-bold text-slate-500 dark:text-slate-400 sm:block">{view === "cdf" ? "Cumulative probability" : densityLabel}</span>
           {hasComparison && <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-amber-700 dark:border-amber-800 dark:bg-amber-950/35 dark:text-amber-200">Before vs now</span>}
+          {motionInProgress && <span className="rounded-full bg-cyan-100 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-cyan-700 dark:bg-cyan-950 dark:text-cyan-200">Tracking live</span>}
         </div>
         <div className="flex w-full items-center justify-between gap-1.5 sm:ml-auto sm:w-auto sm:justify-start" aria-label="Graph navigation controls">
           <button className="icon-button !h-9 !w-9 !rounded-xl" onClick={() => pan(-1)} aria-label="Pan graph left" title="Pan left"><ChevronLeft size={16} /></button>
@@ -201,7 +204,7 @@ export function ProbabilityGraph({ distribution, params, view, interval, baselin
                 {references}
                 <Tooltip content={<ChartTooltip view={view} distribution={distribution} />} cursor={{ fill: "#3b82f612", radius: 8 }} />
                 {hasComparison && <Bar name="Before" dataKey="previousValue" radius={[6, 6, 2, 2]} maxBarSize={34} fill={`url(#${previousBarGradient})`} stroke="#f59e0b" strokeWidth={0.8} isAnimationActive={false} />}
-                <Bar name="Now" dataKey="value" radius={[7, 7, 2, 2]} maxBarSize={38} animationDuration={reducedMotion ? 0 : 1150} animationEasing="ease-in-out" isAnimationActive={!reducedMotion && hasComparison}>
+                <Bar name="Now" dataKey="value" radius={[7, 7, 2, 2]} maxBarSize={38} animationDuration={reducedMotion ? 0 : 1150} animationEasing="ease-in-out" isAnimationActive={chartAnimationActive}>
                   {data.map((entry, index) => <Cell key={index} fill={entry.selected && view === "density" ? `url(#${selectedBarGradient})` : `url(#${barGradient})`} stroke={entry.selected && view === "density" ? "#6ee7b7" : "#60a5fa"} strokeWidth={0.7} />)}
                 </Bar>
               </BarChart>
@@ -218,8 +221,8 @@ export function ProbabilityGraph({ distribution, params, view, interval, baselin
                 {references}
                 <Tooltip content={<ChartTooltip view={view} distribution={distribution} />} />
                 {hasComparison && <Area name="Before" type="monotone" dataKey="previousValue" stroke="#f59e0b" strokeWidth={2.6} strokeDasharray="8 6" strokeOpacity={0.9} fill="transparent" dot={false} activeDot={{ r: 4, fill: "#fff", stroke: "#f59e0b", strokeWidth: 2 }} isAnimationActive={false} />}
-                <Area name="Now" type="monotone" dataKey="value" stroke="#2563eb" strokeWidth={3.8} fill={`url(#${baseGradient})`} activeDot={{ r: 5, fill: "#fff", stroke: "#2563eb", strokeWidth: 3 }} animationDuration={reducedMotion ? 0 : 1150} animationEasing="ease-in-out" isAnimationActive={!reducedMotion && hasComparison} />
-                {view === "density" && hasSelection && <Area type="monotone" dataKey="selectedValue" stroke="#10b981" strokeWidth={2.25} fill={`url(#${selectedGradient})`} connectNulls animationDuration={reducedMotion ? 0 : 850} isAnimationActive={!reducedMotion && hasComparison} />}
+                <Area name="Now" type="monotone" dataKey="value" stroke="#2563eb" strokeWidth={3.8} fill={`url(#${baseGradient})`} activeDot={{ r: 5, fill: "#fff", stroke: "#2563eb", strokeWidth: 3 }} animationDuration={reducedMotion ? 0 : 1150} animationEasing="ease-in-out" isAnimationActive={chartAnimationActive} />
+                {view === "density" && hasSelection && <Area type="monotone" dataKey="selectedValue" stroke="#10b981" strokeWidth={2.25} fill={`url(#${selectedGradient})`} connectNulls animationDuration={reducedMotion ? 0 : 850} isAnimationActive={chartAnimationActive} />}
               </AreaChart>
             )}
           </ResponsiveContainer>

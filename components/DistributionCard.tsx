@@ -16,8 +16,10 @@ import { FormulaBox } from "@/components/FormulaBox";
 import { QuizCard } from "@/components/QuizCard";
 import { ScenarioDeck } from "@/components/ScenarioDeck";
 import { FishMassStandardisationLab } from "@/components/FishMassStandardisationLab";
+import { DistributionUnderstandingLab } from "@/components/DistributionUnderstandingLab";
 import { useExplorer } from "@/components/ExplorerProvider";
 import { distributionScenarios, type ScenarioPreset } from "@/lib/scenarios";
+import { getParameterMeaning } from "@/lib/distributionPedagogy";
 
 type ProbabilityMode = "le" | "between" | "ge" | "inverse";
 
@@ -39,6 +41,7 @@ export function DistributionCard({ distribution, index = 0 }: { distribution: Di
   const defaults = useMemo(() => Object.fromEntries(distribution.parameters.map(parameter => [parameter.key, parameter.default])), [distribution]);
   const [params, setParams] = useState<Params>(defaults);
   const [baselineParams, setBaselineParams] = useState<Params | null>(null);
+  const [motionInProgress, setMotionInProgress] = useState(false);
   const initialDomain = distribution.domain(defaults);
   const [view, setView] = useState<"density" | "cdf">("density");
   const [mode, setMode] = useState<ProbabilityMode>("between");
@@ -67,6 +70,8 @@ export function DistributionCard({ distribution, index = 0 }: { distribution: Di
 
   const updateParam = (key: string, value: number) => setParams(current => ({ ...current, [key]: value }));
   const captureBaseline = () => setBaselineParams({ ...params });
+  const beginInteraction = () => { captureBaseline(); setMotionInProgress(true); };
+  const endInteraction = () => setMotionInProgress(false);
   const loadScenario = (scenario: ScenarioPreset) => {
     captureBaseline();
     setParams({ ...defaults, ...scenario.params });
@@ -113,12 +118,12 @@ export function DistributionCard({ distribution, index = 0 }: { distribution: Di
           <div>
             <div className="mb-3 flex items-center justify-between"><h3 className="font-extrabold">Parameters</h3><button onClick={reset} className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:underline"><RotateCcw size={14} />Reset</button></div>
             <div className="space-y-3">
-              {distribution.parameters.length ? distribution.parameters.map(parameter => <ParameterSlider key={parameter.key} label={parameter.label} value={params[parameter.key]} min={parameter.min} max={parameter.max} step={parameter.step} onInteractionStart={captureBaseline} onChange={value => updateParam(parameter.key, value)} />) : <div className="soft-card p-4 text-sm text-slate-500">The standard Normal has fixed parameters μ = 0 and σ² = 1.</div>}
+              {distribution.parameters.length ? distribution.parameters.map(parameter => <ParameterSlider key={parameter.key} label={parameter.label} description={getParameterMeaning(distribution.id, parameter.key)} value={params[parameter.key]} min={parameter.min} max={parameter.max} step={parameter.step} onInteractionStart={beginInteraction} onInteractionEnd={endInteraction} onChange={value => updateParam(parameter.key, value)} />) : <div className="soft-card p-4 text-sm text-slate-500">The standard Normal has fixed parameters μ = 0 and σ² = 1.</div>}
             </div>
             {validityError && <p role="alert" className="mt-2 flex items-center gap-2 rounded-lg bg-rose-50 p-2 text-xs font-bold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"><TriangleAlert size={15} />{validityError}</p>}
           </div>
 
-          <ParameterMotionLab parameters={distribution.parameters} params={params} onBeforeChange={captureBaseline} onChange={updateParam} />
+          <ParameterMotionLab parameters={distribution.parameters} params={params} onBeforeChange={captureBaseline} onChange={updateParam} onAnimationChange={setMotionInProgress} />
 
           <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3 2xl:grid-cols-1">
             <MetricCard label="Mean E(X)" value={distribution.mean(params)} tone="bg-gradient-to-br from-slate-900 to-blue-950" />
@@ -136,8 +141,9 @@ export function DistributionCard({ distribution, index = 0 }: { distribution: Di
               {(["density", "cdf"] as const).map(option => <button key={option} onClick={() => setView(option)} className={clsx("rounded-lg px-3 py-1.5 text-xs font-extrabold transition", view === option ? "bg-white text-blue-700 shadow-sm dark:bg-slate-700 dark:text-blue-200" : "text-slate-500")} aria-pressed={view === option}>{option === "density" ? symbol : "CDF"}</button>)}
             </div>
           </div>
-          {!validityError && <ProbabilityGraph distribution={distribution} params={params} baselineParams={baselineParams} view={view} interval={interval} />}
+          {!validityError && <ProbabilityGraph distribution={distribution} params={params} baselineParams={baselineParams} motionInProgress={motionInProgress} view={view} interval={interval} />}
           <DistributionChangePanel distribution={distribution} before={baselineParams} after={params} />
+          <DistributionUnderstandingLab distribution={distribution} params={params} />
 
           <div className="min-w-0 rounded-[1.5rem] border bg-slate-50/70 p-4 sm:p-6 dark:bg-slate-800/40">
             <div className="mb-4 flex items-center gap-2 font-extrabold"><Calculator className="text-blue-500" size={19} />Probability calculator</div>
