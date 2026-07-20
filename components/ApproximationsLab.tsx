@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { BlockMath, InlineMath } from "react-katex";
 import {
   Area,
@@ -68,6 +69,10 @@ function ExplorerChart({
   lineColour?: string;
 }) {
   const fillId = `${barKey}-${lineKey}-fill`;
+  const reducedMotion = useReducedMotion();
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  const animateUpdates = ready && !reducedMotion;
 
   return (
     <div className="mt-4 h-[330px] min-w-0 overflow-hidden rounded-[1.5rem] border border-blue-100 bg-[radial-gradient(circle_at_top_left,_rgba(37,99,235,0.10),_transparent_44%),linear-gradient(to_bottom,_rgba(255,255,255,0.96),_rgba(239,246,255,0.72))] p-2 shadow-inner sm:h-[380px] sm:p-4 dark:border-slate-700 dark:bg-[radial-gradient(circle_at_top_left,_rgba(37,99,235,0.18),_transparent_44%),linear-gradient(to_bottom,_rgba(15,23,42,0.98),_rgba(2,6,23,0.82))]">
@@ -121,6 +126,9 @@ function ExplorerChart({
             fill={`url(#${fillId})`}
             radius={[5, 5, 0, 0]}
             maxBarSize={34}
+            isAnimationActive={animateUpdates}
+            animationDuration={1100}
+            animationEasing="ease-in-out"
           />
           <Line
             dataKey={lineKey}
@@ -138,7 +146,9 @@ function ExplorerChart({
             strokeWidth={3.5}
             dot={false}
             activeDot={{ r: 5, strokeWidth: 3, fill: "white" }}
-            isAnimationActive={false}
+            isAnimationActive={animateUpdates}
+            animationDuration={1250}
+            animationEasing="ease-in-out"
           />
         </ComposedChart>
       </ResponsiveContainer>
@@ -147,6 +157,9 @@ function ExplorerChart({
 }
 
 export function ApproximationsLab() {
+  const reducedMotion = useReducedMotion();
+  const [chartsReady, setChartsReady] = useState(false);
+  useEffect(() => setChartsReady(true), []);
   const [n, setN] = useState(40);
   const [p, setP] = useState(0.1);
   const [cltN, setCltN] = useState(8);
@@ -511,6 +524,9 @@ export function ApproximationsLab() {
                 stroke="#2563eb"
                 strokeWidth={3.5}
                 fill="url(#pgfFill)"
+                isAnimationActive={chartsReady && !reducedMotion}
+                animationDuration={1200}
+                animationEasing="ease-in-out"
               />
             </ComposedChart>
           </ResponsiveContainer>

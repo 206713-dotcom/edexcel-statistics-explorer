@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import {
   ChevronLeft, ChevronRight, Crosshair, Eye, EyeOff, Minus, Plus, RotateCcw, Sparkles,
 } from "lucide-react";
@@ -15,6 +16,7 @@ interface ProbabilityGraphProps {
   params: Params;
   view: "density" | "cdf";
   interval: [number, number];
+  baselineParams?: Params | null;
 }
 
 interface ChartPoint {
@@ -22,6 +24,7 @@ interface ChartPoint {
   value: number;
   selected: boolean;
   selectedValue: number;
+  previousValue?: number;
 }
 
 interface TooltipEntry {
@@ -47,6 +50,7 @@ function ChartTooltip({
 }) {
   if (!active || !payload?.length) return null;
   const entry = payload.find(item => item.dataKey === "value") ?? payload[0];
+  const previous = payload.find(item => item.dataKey === "previousValue");
   const selected = entry.payload?.selected || (entry.payload?.selectedValue ?? 0) > 0;
   const symbol = view === "cdf" ? "F(x)" : distribution.kind === "discrete" ? "P(X = x)" : "f(x)";
   return (
@@ -57,21 +61,31 @@ function ChartTooltip({
       </div>
       <p className="numeric-value mt-2 font-black" title={`x = ${compact(Number(label))}`}>x = {compact(Number(label))}</p>
       <div className="mt-2 flex min-w-0 items-center justify-between gap-3 rounded-xl bg-white/10 px-3 py-2 text-xs">
-        <span className="shrink-0 font-semibold text-slate-300">{symbol}</span>
+        <span className="shrink-0 font-semibold text-slate-300">Now · {symbol}</span>
         <span className="min-w-0 truncate text-right font-black tabular-nums text-cyan-300" title={Number(entry.value ?? 0).toPrecision(6)}>{Number(entry.value ?? 0).toPrecision(6)}</span>
       </div>
+      {previous && <div className="mt-1.5 flex min-w-0 items-center justify-between gap-3 rounded-xl border border-amber-300/15 bg-amber-300/10 px-3 py-2 text-xs"><span className="shrink-0 font-semibold text-amber-200">Before</span><span className="min-w-0 truncate text-right font-black tabular-nums text-amber-300">{Number(previous.value ?? 0).toPrecision(6)}</span></div>}
     </div>
   );
 }
 
-export function ProbabilityGraph({ distribution, params, view, interval }: ProbabilityGraphProps) {
+export function ProbabilityGraph({ distribution, params, view, interval, baselineParams }: ProbabilityGraphProps) {
   const reactId = useId().replace(/:/g, "");
+  const reducedMotion = useReducedMotion();
   const baseDomain = distribution.domain(params);
   const [windowDomain, setWindowDomain] = useState<[number, number]>(baseDomain);
   const [resolution, setResolution] = useState(241);
   const [showGuides, setShowGuides] = useState(true);
 
-  useEffect(() => setWindowDomain(distribution.domain(params)), [distribution, params]);
+  const hasComparison = Boolean(baselineParams && distribution.parameters.some(parameter => baselineParams[parameter.key] !== params[parameter.key]));
+  const comparisonDomain = useMemo<[number, number]>(() => {
+    const current = distribution.domain(params);
+    if (!hasComparison || !baselineParams) return current;
+    const previous = distribution.domain(baselineParams);
+    return [Math.min(current[0], previous[0]), Math.max(current[1], previous[1])];
+  }, [distribution, params, baselineParams, hasComparison]);
+
+  useEffect(() => setWindowDomain(comparisonDomain), [comparisonDomain]);
 
   const mean = distribution.mean(params);
   const hasSelection = Number.isFinite(interval[0]) || Number.isFinite(interval[1]);
@@ -89,7 +103,8 @@ export function ProbabilityGraph({ distribution, params, view, interval }: Proba
       const points: ChartPoint[] = [];
       for (let x = first; x <= last; x += stride) {
         const value = view === "cdf" ? distribution.cdf(x, params) : distribution.value(x, params);
-        points.push({ x, value, selected: x >= interval[0] && x <= interval[1], selectedValue: 0 });
+        const previousValue = hasComparison && baselineParams ? (view === "cdf" ? distribution.cdf(x, baselineParams) : distribution.value(x, baselineParams)) : undefined;
+        points.push({ x, value, previousValue, selected: x >= interval[0] && x <= interval[1], selectedValue: 0 });
       }
       return points;
     }
@@ -97,14 +112,16 @@ export function ProbabilityGraph({ distribution, params, view, interval }: Proba
       const x = low + (index / (resolution - 1)) * (high - low);
       const value = view === "cdf" ? distribution.cdf(x, params) : distribution.value(x, params);
       const safeValue = Number.isFinite(value) ? value : 0;
+      const previousValue = hasComparison && baselineParams ? (view === "cdf" ? distribution.cdf(x, baselineParams) : distribution.value(x, baselineParams)) : undefined;
       return {
         x: Number(x.toPrecision(9)),
         value: safeValue,
+        previousValue: previousValue !== undefined && Number.isFinite(previousValue) ? previousValue : 0,
         selected: x >= interval[0] && x <= interval[1],
         selectedValue: view === "density" && x >= interval[0] && x <= interval[1] ? safeValue : 0,
       };
     });
-  }, [distribution, params, view, interval, windowDomain, resolution]);
+  }, [distribution, params, baselineParams, hasComparison, view, interval, windowDomain, resolution]);
 
   const zoom = (factor: number) => setWindowDomain(([low, high]) => {
     const centre = (low + high) / 2;
@@ -115,7 +132,7 @@ export function ProbabilityGraph({ distribution, params, view, interval }: Proba
     const shift = (high - low) * 0.18 * direction;
     return [low + shift, high + shift];
   });
-  const resetWindow = () => setWindowDomain(distribution.domain(params));
+  const resetWindow = () => setWindowDomain(comparisonDomain);
   const updateBoundary = (side: "low" | "high", value: number) => setWindowDomain(current => {
     if (!Number.isFinite(value)) return current;
     if (side === "low" && value < current[1]) return [value, current[1]];
@@ -129,6 +146,7 @@ export function ProbabilityGraph({ distribution, params, view, interval }: Proba
   const selectedGradient = `selected-${distribution.id}-${reactId}`;
   const barGradient = `bars-${distribution.id}-${reactId}`;
   const selectedBarGradient = `selected-bars-${distribution.id}-${reactId}`;
+  const previousBarGradient = `previous-bars-${distribution.id}-${reactId}`;
 
   const references = showGuides && (
     <>
@@ -149,6 +167,7 @@ export function ProbabilityGraph({ distribution, params, view, interval }: Proba
           <span className="text-[10px] font-black uppercase tracking-[.18em] text-emerald-700 dark:text-emerald-300">Live plot</span>
           <span className="hidden h-4 w-px bg-slate-200 dark:bg-white/10 sm:block" />
           <span className="hidden text-xs font-bold text-slate-500 dark:text-slate-400 sm:block">{view === "cdf" ? "Cumulative probability" : densityLabel}</span>
+          {hasComparison && <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[9px] font-black uppercase tracking-wider text-amber-700 dark:border-amber-800 dark:bg-amber-950/35 dark:text-amber-200">Before vs now</span>}
         </div>
         <div className="flex w-full items-center justify-between gap-1.5 sm:ml-auto sm:w-auto sm:justify-start" aria-label="Graph navigation controls">
           <button className="icon-button !h-9 !w-9 !rounded-xl" onClick={() => pan(-1)} aria-label="Pan graph left" title="Pan left"><ChevronLeft size={16} /></button>
@@ -173,6 +192,7 @@ export function ProbabilityGraph({ distribution, params, view, interval }: Proba
                 <defs>
                   <linearGradient id={barGradient} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#3b82f6" /><stop offset="100%" stopColor="#1d4ed8" /></linearGradient>
                   <linearGradient id={selectedBarGradient} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#34d399" /><stop offset="100%" stopColor="#059669" /></linearGradient>
+                  <linearGradient id={previousBarGradient} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#fbbf24" stopOpacity={0.72} /><stop offset="100%" stopColor="#f97316" stopOpacity={0.38} /></linearGradient>
                 </defs>
                 <CartesianGrid vertical={false} strokeDasharray="3 7" stroke="#94a3b83d" />
                 <XAxis dataKey="x" tickLine={false} axisLine={{ stroke: "#94a3b855" }} interval="preserveStartEnd" tickMargin={12} tick={{ fontSize: 11 }} />
@@ -180,7 +200,8 @@ export function ProbabilityGraph({ distribution, params, view, interval }: Proba
                 {view === "cdf" && <ReferenceArea y1={0} y2={1} x1={finiteInterval[0]} x2={finiteInterval[1]} fill="#10b981" fillOpacity={0.055} />}
                 {references}
                 <Tooltip content={<ChartTooltip view={view} distribution={distribution} />} cursor={{ fill: "#3b82f612", radius: 8 }} />
-                <Bar dataKey="value" radius={[7, 7, 2, 2]} maxBarSize={42} animationDuration={420}>
+                {hasComparison && <Bar name="Before" dataKey="previousValue" radius={[6, 6, 2, 2]} maxBarSize={34} fill={`url(#${previousBarGradient})`} stroke="#f59e0b" strokeWidth={0.8} isAnimationActive={false} />}
+                <Bar name="Now" dataKey="value" radius={[7, 7, 2, 2]} maxBarSize={38} animationDuration={reducedMotion ? 0 : 1150} animationEasing="ease-in-out" isAnimationActive={!reducedMotion && hasComparison}>
                   {data.map((entry, index) => <Cell key={index} fill={entry.selected && view === "density" ? `url(#${selectedBarGradient})` : `url(#${barGradient})`} stroke={entry.selected && view === "density" ? "#6ee7b7" : "#60a5fa"} strokeWidth={0.7} />)}
                 </Bar>
               </BarChart>
@@ -196,8 +217,9 @@ export function ProbabilityGraph({ distribution, params, view, interval }: Proba
                 {view === "cdf" && <ReferenceArea y1={0} y2={1} x1={finiteInterval[0]} x2={finiteInterval[1]} fill="#10b981" fillOpacity={0.055} />}
                 {references}
                 <Tooltip content={<ChartTooltip view={view} distribution={distribution} />} />
-                <Area type="monotone" dataKey="value" stroke="#2563eb" strokeWidth={3.4} fill={`url(#${baseGradient})`} activeDot={{ r: 5, fill: "#fff", stroke: "#2563eb", strokeWidth: 3 }} animationDuration={450} />
-                {view === "density" && hasSelection && <Area type="monotone" dataKey="selectedValue" stroke="#10b981" strokeWidth={2.25} fill={`url(#${selectedGradient})`} connectNulls animationDuration={450} />}
+                {hasComparison && <Area name="Before" type="monotone" dataKey="previousValue" stroke="#f59e0b" strokeWidth={2.6} strokeDasharray="8 6" strokeOpacity={0.9} fill="transparent" dot={false} activeDot={{ r: 4, fill: "#fff", stroke: "#f59e0b", strokeWidth: 2 }} isAnimationActive={false} />}
+                <Area name="Now" type="monotone" dataKey="value" stroke="#2563eb" strokeWidth={3.8} fill={`url(#${baseGradient})`} activeDot={{ r: 5, fill: "#fff", stroke: "#2563eb", strokeWidth: 3 }} animationDuration={reducedMotion ? 0 : 1150} animationEasing="ease-in-out" isAnimationActive={!reducedMotion && hasComparison} />
+                {view === "density" && hasSelection && <Area type="monotone" dataKey="selectedValue" stroke="#10b981" strokeWidth={2.25} fill={`url(#${selectedGradient})`} connectNulls animationDuration={reducedMotion ? 0 : 850} isAnimationActive={!reducedMotion && hasComparison} />}
               </AreaChart>
             )}
           </ResponsiveContainer>
@@ -207,6 +229,8 @@ export function ProbabilityGraph({ distribution, params, view, interval }: Proba
       <div className="border-t border-slate-200/70 bg-white/55 px-4 py-4 dark:border-white/10 dark:bg-black/10 sm:px-6">
         <div className="flex min-w-0 flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-bold text-slate-500 dark:text-slate-400">
           <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-blue-500" />{view === "cdf" ? "Cumulative probability" : densityLabel}</span>
+          {hasComparison && <span className="flex items-center gap-1.5"><span className="w-4 border-t-2 border-dashed border-amber-500" />Amber = before</span>}
+          {hasComparison && <span className="flex items-center gap-1.5"><span className="w-4 border-t-[3px] border-blue-500" />Blue = now</span>}
           {view === "density" && hasSelection && <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />Selected event</span>}
           {showGuides && Number.isFinite(mean) && <span className="flex items-center gap-1.5"><span className="w-4 border-t-2 border-dashed border-emerald-500" />Mean = {compact(mean)}</span>}
           <span className="flex min-w-0 w-full items-center gap-1.5 sm:ml-auto sm:w-auto"><Crosshair className="shrink-0" size={12} /><span className="truncate tabular-nums" title={`Window ${compact(windowDomain[0])} → ${compact(windowDomain[1])}`}>Window {compact(windowDomain[0])} → {compact(windowDomain[1])}</span></span>

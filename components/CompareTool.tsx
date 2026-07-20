@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import {
   Bar,
   BarChart,
@@ -26,6 +27,9 @@ const tooltipStyle = {
 };
 
 export function CompareTool() {
+  const reducedMotion = useReducedMotion();
+  const [chartReady, setChartReady] = useState(false);
+  useEffect(() => setChartReady(true), []);
   const [kind, setKind] = useState<DistributionKind>("continuous");
   const [selected, setSelected] = useState<string[]>([
     "normal",
@@ -228,7 +232,9 @@ export function CompareTool() {
                       strokeWidth={3.5}
                       dot={false}
                       activeDot={{ r: 5, strokeWidth: 3, fill: "white" }}
-                      isAnimationActive={false}
+                      isAnimationActive={chartReady && !reducedMotion}
+                      animationDuration={1250}
+                      animationEasing="ease-in-out"
                     />
                   ))}
                 </LineChart>
@@ -274,6 +280,9 @@ export function CompareTool() {
                       fillOpacity={0.72}
                       radius={[5, 5, 0, 0]}
                       maxBarSize={32}
+                      isAnimationActive={chartReady && !reducedMotion}
+                      animationDuration={1100}
+                      animationEasing="ease-in-out"
                     />
                   ))}
                 </BarChart>

@@ -4,7 +4,9 @@ import { useMemo, useState } from "react";
 import { ArrowRight, BrainCircuit } from "lucide-react";
 import { distributions, type Params } from "@/lib/distributions";
 import { ParameterSlider } from "@/components/ParameterSlider";
+import { ParameterMotionLab } from "@/components/ParameterMotionLab";
 import { ProbabilityGraph } from "@/components/ProbabilityGraph";
+import { DistributionChangePanel } from "@/components/DistributionChangePanel";
 
 const compactNumber = (value: number) => {
   if (Number.isNaN(value)) return "undefined";
@@ -29,7 +31,11 @@ export function ParameterPlayground() {
     [distribution],
   );
   const [valuesById, setValuesById] = useState<Record<string, Params>>({});
+  const [baselineById, setBaselineById] = useState<Record<string, Params>>({});
   const params = valuesById[id] ?? defaults;
+  const baselineParams = baselineById[id] ?? null;
+
+  const captureBaseline = () => setBaselineById((current) => ({ ...current, [id]: { ...params } }));
 
   const setParam = (key: string, value: number) =>
     setValuesById((current) => ({
@@ -90,6 +96,7 @@ export function ParameterPlayground() {
                 min={parameter.min}
                 max={parameter.max}
                 step={parameter.step}
+                onInteractionStart={captureBaseline}
                 onChange={(value) => setParam(parameter.key, value)}
               />
             ))
@@ -98,6 +105,10 @@ export function ParameterPlayground() {
               This model’s parameters are fixed.
             </p>
           )}
+        </div>
+
+        <div className="mb-5">
+          <ParameterMotionLab parameters={distribution.parameters} params={params} onBeforeChange={captureBaseline} onChange={setParam} />
         </div>
 
         <div className="min-w-0 overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 p-5 text-white shadow-lg shadow-blue-500/15">
@@ -119,9 +130,14 @@ export function ParameterPlayground() {
           <ProbabilityGraph
             distribution={distribution}
             params={params}
+            baselineParams={baselineParams}
             view="density"
             interval={[Number.NaN, Number.NaN]}
           />
+        </div>
+
+        <div className="mt-5">
+          <DistributionChangePanel distribution={distribution} before={baselineParams} after={params} />
         </div>
 
         <div className="mt-5 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2">
