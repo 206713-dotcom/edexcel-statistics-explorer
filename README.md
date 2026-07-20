@@ -10,7 +10,11 @@ An interactive, responsive revision laboratory covering statistical distribution
 - Poisson and Normal approximations to Binomial, a CLT simulator, independent Normal combinations, Poisson sums and PGFs
 - Ten hypothesis-test calculators with test statistics, degrees of freedom, p-values and contextual conclusions
 - Generated exam questions at three difficulties with progressive hints, worked solutions, score and streak tracking
+- A distribution decision lab, a hypothesis-test decision tree and a connected formula map
+- Five-step guided lessons, Edexcel-style mark points and a local mistake detector for every distribution
+- Exam self-marking with marks earned/lost, targeted feedback and recommended next revision links
 - Distribution comparison, parameter playground, formula sheet, global search, dark mode, favourites and a revision checklist
+- Deferred rendering for graph-heavy modules so long distribution pages load smoothly
 - Stable TypeScript implementations of the main PMFs, PDFs, CDFs and inverse CDF helpers, with unit tests
 
 ## Run locally

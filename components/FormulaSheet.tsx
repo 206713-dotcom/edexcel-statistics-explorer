@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { BlockMath } from "react-katex";
 import { Check, Clipboard, Search } from "lucide-react";
+import { FormulaConnectionsMap } from "@/components/FormulaConnectionsMap";
 
 const sections = [
   { title: "Discrete distributions", formulas: [
@@ -42,6 +43,13 @@ const sections = [
 export function FormulaSheet() {
   const [query, setQuery] = useState("");
   const [copied, setCopied] = useState("");
-  const filtered = useMemo(() => sections.map(section => ({ ...section, formulas: section.formulas.filter(([name]) => name.toLowerCase().includes(query.toLowerCase()) || section.title.toLowerCase().includes(query.toLowerCase())) })).filter(section => section.formulas.length), [query]);
-  return <div><label className="card mx-auto mb-8 flex h-13 max-w-xl items-center gap-3 px-4"><Search size={19} className="text-blue-500" /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Filter the formula sheet…" className="h-12 flex-1 bg-transparent text-sm outline-none" /></label><div className="space-y-8">{filtered.map(section => <section key={section.title}><h2 className="mb-4 text-xl font-black text-ink dark:text-white">{section.title}</h2><div className="grid gap-4 lg:grid-cols-2">{section.formulas.map(([name, formula]) => <article key={name} className="card relative p-5"><div className="mb-3 flex items-center justify-between gap-3"><h3 className="text-sm font-extrabold text-blue-700 dark:text-blue-300">{name}</h3><button onClick={async () => { await navigator.clipboard.writeText(formula); setCopied(name); setTimeout(() => setCopied(""), 1200); }} className="icon-button !h-8 !w-8" aria-label={`Copy ${name} formula`}>{copied === name ? <Check size={14} /> : <Clipboard size={14} />}</button></div><div className="overflow-x-auto text-sm"><BlockMath math={formula} /></div></article>)}</div></section>)}{!filtered.length && <p className="py-16 text-center text-slate-500">No matching formulas. Try a distribution name.</p>}</div></div>;
+  const filtered = useMemo(() => sections
+    .map(section => ({ ...section, formulas: section.formulas.filter(([name]) => name.toLowerCase().includes(query.toLowerCase()) || section.title.toLowerCase().includes(query.toLowerCase())) }))
+    .filter(section => section.formulas.length), [query]);
+
+  return <div>
+    <FormulaConnectionsMap />
+    <label className="card mx-auto mb-8 flex h-13 max-w-xl items-center gap-3 px-4"><Search size={19} className="text-blue-500" /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Filter the formula sheet…" className="h-12 flex-1 bg-transparent text-sm outline-none" /></label>
+    <div className="space-y-8">{filtered.map(section => <section key={section.title}><h2 className="mb-4 text-xl font-black text-ink dark:text-white">{section.title}</h2><div className="grid gap-4 lg:grid-cols-2">{section.formulas.map(([name, formula]) => <article key={name} className="card relative p-5"><div className="mb-3 flex items-center justify-between gap-3"><h3 className="text-sm font-extrabold text-blue-700 dark:text-blue-300">{name}</h3><button onClick={async () => { await navigator.clipboard.writeText(formula); setCopied(name); setTimeout(() => setCopied(""), 1200); }} className="icon-button !h-8 !w-8" aria-label={`Copy ${name} formula`}>{copied === name ? <Check size={14} /> : <Clipboard size={14} />}</button></div><div className="overflow-x-auto text-sm"><BlockMath math={formula} /></div></article>)}</div></section>)}{!filtered.length && <p className="py-16 text-center text-slate-500">No matching formulas. Try a distribution name.</p>}</div>
+  </div>;
 }

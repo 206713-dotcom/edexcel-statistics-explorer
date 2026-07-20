@@ -17,6 +17,8 @@ import { QuizCard } from "@/components/QuizCard";
 import { ScenarioDeck } from "@/components/ScenarioDeck";
 import { FishMassStandardisationLab } from "@/components/FishMassStandardisationLab";
 import { DistributionUnderstandingLab } from "@/components/DistributionUnderstandingLab";
+import { DistributionGuidedLesson } from "@/components/DistributionGuidedLesson";
+import { LazyMount } from "@/components/LazyMount";
 import { useExplorer } from "@/components/ExplorerProvider";
 import { distributionScenarios, type ScenarioPreset } from "@/lib/scenarios";
 import { getParameterMeaning } from "@/lib/distributionPedagogy";
@@ -111,7 +113,7 @@ export function DistributionCard({ distribution, index = 0 }: { distribution: Di
       </div>
 
       {scenarios.length > 0 && <ScenarioDeck distributionId={distribution.id} scenarios={scenarios} activeId={activeScenarioId} onSelect={loadScenario} />}
-      {distribution.id === "standard-normal" && <FishMassStandardisationLab />}
+      {distribution.id === "standard-normal" && <LazyMount minHeight={500} label="fish-mass standardisation lab"><FishMassStandardisationLab /></LazyMount>}
 
       <div className="grid min-w-0 gap-7 p-5 sm:p-7 2xl:grid-cols-[300px_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
@@ -141,9 +143,10 @@ export function DistributionCard({ distribution, index = 0 }: { distribution: Di
               {(["density", "cdf"] as const).map(option => <button key={option} onClick={() => setView(option)} className={clsx("rounded-lg px-3 py-1.5 text-xs font-extrabold transition", view === option ? "bg-white text-blue-700 shadow-sm dark:bg-slate-700 dark:text-blue-200" : "text-slate-500")} aria-pressed={view === option}>{option === "density" ? symbol : "CDF"}</button>)}
             </div>
           </div>
-          {!validityError && <ProbabilityGraph distribution={distribution} params={params} baselineParams={baselineParams} motionInProgress={motionInProgress} view={view} interval={interval} />}
+          {!validityError && <LazyMount minHeight={520} label={`${distribution.name} graph`}><ProbabilityGraph distribution={distribution} params={params} baselineParams={baselineParams} motionInProgress={motionInProgress} view={view} interval={interval} /></LazyMount>}
           <DistributionChangePanel distribution={distribution} before={baselineParams} after={params} />
-          <DistributionUnderstandingLab distribution={distribution} params={params} />
+          <LazyMount minHeight={360} label={`${distribution.name} understanding lab`}><DistributionUnderstandingLab distribution={distribution} params={params} /></LazyMount>
+          <LazyMount minHeight={110} label={`${distribution.name} guided lesson`}><DistributionGuidedLesson distributionId={distribution.id} /></LazyMount>
 
           <div className="min-w-0 rounded-[1.5rem] border bg-slate-50/70 p-4 sm:p-6 dark:bg-slate-800/40">
             <div className="mb-4 flex items-center gap-2 font-extrabold"><Calculator className="text-blue-500" size={19} />Probability calculator</div>

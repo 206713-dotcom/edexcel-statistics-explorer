@@ -6,6 +6,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { Check, Clipboard, Code2, Info, Lightbulb, RotateCcw, TriangleAlert } from "lucide-react";
 import { integrateSimpson } from "@/lib/maths";
 import { FormulaBox } from "@/components/FormulaBox";
+import { DistributionGuidedLesson } from "@/components/DistributionGuidedLesson";
 
 const allowedNames = new Set(["x", "exp", "sin", "cos", "tan", "sqrt", "abs", "pow", "log", "PI", "E"]);
 
@@ -88,6 +89,7 @@ export function GeneralContinuousLab() {
           <div className="mt-5 grid gap-3 sm:grid-cols-2"><div className="soft-card p-4"><p className="flex items-center gap-2 text-sm font-extrabold"><TriangleAlert className="text-amber-500" size={17} />Common mistakes</p><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Do not forget to find a normalising constant, and never treat P(X = x) as an area.</p></div><div className="soft-card p-4"><p className="flex items-center gap-2 text-sm font-extrabold"><Code2 className="text-emerald-500" size={17} />Quick check</p><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">Why must f(x) never be negative? Because probability is represented by area under its curve.</p></div></div>
         </div>
       </div>
+      <div className="border-t bg-slate-50/60 p-5 sm:p-7 dark:bg-slate-950/25"><DistributionGuidedLesson distributionId="general-continuous" /></div>
     </motion.article>
   );
 }

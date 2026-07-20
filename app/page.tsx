@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, BarChart3, Beaker, CheckCircle2, ClipboardCheck, Factory, GraduationCap, Layers3, PhoneCall, Play, Search, Sparkles, TestTube2 } from "lucide-react";
+import { ArrowRight, BarChart3, Beaker, CheckCircle2, ClipboardCheck, Compass, Factory, GraduationCap, Layers3, PhoneCall, Play, Search, Sparkles, TestTube2 } from "lucide-react";
 
 const cards = [
+  { href: "/model-chooser", label: "Find a model", subtitle: "Answer two questions and choose well", icon: Compass, tone: "from-violet-600 to-cyan-500", stat: "Decision lab" },
   { href: "/discrete", label: "Discrete", subtitle: "Bars, counts & exact models", icon: BarChart3, tone: "from-blue-600 to-cyan-500", stat: "5 labs" },
   { href: "/continuous", label: "Continuous", subtitle: "Densities, areas & tails", icon: Beaker, tone: "from-emerald-500 to-teal-600", stat: "7 labs" },
   { href: "/hypothesis-tests", label: "Hypothesis tests", subtitle: "Decision-making, unpacked", icon: TestTube2, tone: "from-violet-600 to-blue-600", stat: "10 tests" },
@@ -44,7 +45,7 @@ export default function HomePage() {
 
       <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:py-20">
         <div className="mb-8 max-w-2xl"><p className="eyebrow">Choose a bench</p><h2 className="mt-2 text-3xl font-black tracking-tight text-ink dark:text-white">Everything in one connected lab</h2><p className="mt-3 leading-7 text-slate-600 dark:text-slate-300">Jump straight to a topic, or work through the course in order.</p></div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">{cards.map(card => { const Icon = card.icon; return <Link key={card.href} href={card.href} className="group card relative overflow-hidden p-5 transition duration-300 hover:-translate-y-1 hover:border-blue-200"><div className={`mb-8 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${card.tone} text-white shadow-lg`}><Icon size={23} /></div><span className="absolute right-4 top-4 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-extrabold text-slate-500 dark:bg-slate-800">{card.stat}</span><h3 className="font-black text-ink dark:text-white">{card.label}</h3><p className="mt-1 text-sm leading-6 text-slate-500">{card.subtitle}</p><ArrowRight className="mt-5 text-blue-500 transition-transform group-hover:translate-x-1" size={18} /></Link>; })}</div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{cards.map(card => { const Icon = card.icon; return <Link key={card.href} href={card.href} className="group card relative overflow-hidden p-5 transition duration-300 hover:-translate-y-1 hover:border-blue-200"><div className={`mb-8 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${card.tone} text-white shadow-lg`}><Icon size={23} /></div><span className="absolute right-4 top-4 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-extrabold text-slate-500 dark:bg-slate-800">{card.stat}</span><h3 className="font-black text-ink dark:text-white">{card.label}</h3><p className="mt-1 text-sm leading-6 text-slate-500">{card.subtitle}</p><ArrowRight className="mt-5 text-blue-500 transition-transform group-hover:translate-x-1" size={18} /></Link>; })}</div>
       </section>
 
       <section className="relative overflow-hidden bg-[#071a2f] px-5 py-16 text-white sm:px-8 lg:py-20">

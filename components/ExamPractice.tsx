@@ -101,6 +101,7 @@ export function ExamPractice() {
       <ExamQuestion
         key={question.id}
         question={question}
+        onNext={next}
         onResult={(correct) => {
           recordExamAnswer(correct);
           setAttempted((value) => value + 1);

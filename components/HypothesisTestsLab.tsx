@@ -5,6 +5,7 @@ import { BlockMath } from "react-katex";
 import { CheckCircle2, Scale, ShieldQuestion, Sigma, TriangleAlert } from "lucide-react";
 import { binomialCdf, chiSquareCdf, fCdf, negativeBinomialCdf, poissonCdf, tCdf } from "@/lib/distributions";
 import { clampProbability, sampleMean, sampleVariance } from "@/lib/maths";
+import { HypothesisTestChooser } from "@/components/HypothesisTestChooser";
 
 type Alternative = "less" | "greater" | "two";
 type Values = Record<string, number | string>;
@@ -144,7 +145,7 @@ export function HypothesisTestsLab() {
   })();
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[310px_minmax(0,1fr)]">
+    <><HypothesisTestChooser onSelect={setActive} /><div id="test-calculator" className="grid scroll-mt-28 gap-6 xl:grid-cols-[310px_minmax(0,1fr)]">
       <aside className="card h-fit p-3 xl:sticky xl:top-24"><p className="px-3 pb-2 pt-1 text-xs font-extrabold uppercase tracking-wider text-slate-400">Choose a calculator</p>{tests.map(item => <button key={item.id} onClick={() => setActive(item.id)} className={`w-full rounded-xl px-3 py-2.5 text-left text-sm font-bold transition ${active === item.id ? "bg-blue-600 text-white shadow-lg shadow-blue-500/20" : "hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-slate-800"}`}>{item.name}</button>)}</aside>
       <section className="card overflow-hidden">
         <div className="border-b bg-gradient-to-br from-white to-blue-50 p-5 sm:p-7 dark:from-slate-900 dark:to-blue-950/20"><p className="eyebrow">Interactive test</p><h2 className="mt-2 text-2xl font-black text-ink dark:text-white">{test.name}</h2><p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-300">{test.summary}</p><div className="mt-4 overflow-x-auto rounded-xl bg-white/80 p-3 dark:bg-slate-900/60"><BlockMath math={test.formula} /></div></div>
@@ -161,6 +162,6 @@ export function HypothesisTestsLab() {
           </div>
         </div>
       </section>
-    </div>
+    </div></>
   );
 }

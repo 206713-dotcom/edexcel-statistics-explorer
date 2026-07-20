@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Atom, BarChart3, Beaker, BookOpenCheck, CheckCircle2, ChevronRight, ClipboardCheck,
+  Atom, BarChart3, Beaker, BookOpenCheck, CheckCircle2, ChevronRight, ClipboardCheck, Compass,
   FlaskConical, Home, Layers3, Menu, Moon, Search, Sigma, Sun, TestTube2, X,
 } from "lucide-react";
 import clsx from "clsx";
@@ -20,6 +20,7 @@ const distributionItems = distributions.map(item => ({
 }));
 
 const toolItems = [
+  { href: "/model-chooser", label: "Find a model", icon: Compass },
   { href: "/approximations", label: "Approximations", icon: Layers3 },
   { href: "/hypothesis-tests", label: "Hypothesis tests", icon: TestTube2 },
   { href: "/compare", label: "Compare", icon: Atom },
