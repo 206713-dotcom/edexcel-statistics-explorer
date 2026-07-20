@@ -15,6 +15,7 @@ import { DistributionChangePanel } from "@/components/DistributionChangePanel";
 import { FormulaBox } from "@/components/FormulaBox";
 import { QuizCard } from "@/components/QuizCard";
 import { ScenarioDeck } from "@/components/ScenarioDeck";
+import { FishMassStandardisationLab } from "@/components/FishMassStandardisationLab";
 import { useExplorer } from "@/components/ExplorerProvider";
 import { distributionScenarios, type ScenarioPreset } from "@/lib/scenarios";
 
@@ -105,6 +106,7 @@ export function DistributionCard({ distribution, index = 0 }: { distribution: Di
       </div>
 
       {scenarios.length > 0 && <ScenarioDeck distributionId={distribution.id} scenarios={scenarios} activeId={activeScenarioId} onSelect={loadScenario} />}
+      {distribution.id === "standard-normal" && <FishMassStandardisationLab />}
 
       <div className="grid min-w-0 gap-7 p-5 sm:p-7 2xl:grid-cols-[300px_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
