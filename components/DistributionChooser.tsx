@@ -15,22 +15,22 @@ const families = [
 
 const choices = {
   count: [
-    { question: "A fixed set of equally likely integers", name: "Discrete Uniform", href: "/discrete#discrete-uniform", why: "Every integer in a finite range has the same probability.", checks: ["Finite integer support", "All values equally likely"] },
-    { question: "Successes in a fixed number of independent trials", name: "Binomial", href: "/discrete#binomial", why: "There are n trials, two outcomes per trial and a constant success probability p.", checks: ["Fixed n", "Independent trials", "Constant p"] },
-    { question: "Events occurring in a fixed time or space interval", name: "Poisson", href: "/discrete#poisson", why: "It models independent events at an approximately constant average rate.", checks: ["Count in an interval", "Constant rate", "Independent events"] },
-    { question: "The trial number of the first success", name: "Geometric", href: "/discrete#geometric", why: "It models how long you wait until the first success.", checks: ["Independent trials", "Constant p", "Count starts at 1"] },
-    { question: "The trial number of the rth success", name: "Negative Binomial", href: "/discrete#negative-binomial", why: "It extends the Geometric model to waiting for several successes.", checks: ["Wait for r successes", "Independent trials", "Constant p"] },
+    { question: "A fixed set of equally likely integers", name: "Discrete Uniform", href: "/discrete/discrete-uniform", why: "Every integer in a finite range has the same probability.", checks: ["Finite integer support", "All values equally likely"] },
+    { question: "Successes in a fixed number of independent trials", name: "Binomial", href: "/discrete/binomial", why: "There are n trials, two outcomes per trial and a constant success probability p.", checks: ["Fixed n", "Independent trials", "Constant p"] },
+    { question: "Events occurring in a fixed time or space interval", name: "Poisson", href: "/discrete/poisson", why: "It models independent events at an approximately constant average rate.", checks: ["Count in an interval", "Constant rate", "Independent events"] },
+    { question: "The trial number of the first success", name: "Geometric", href: "/discrete/geometric", why: "It models how long you wait until the first success.", checks: ["Independent trials", "Constant p", "Count starts at 1"] },
+    { question: "The trial number of the rth success", name: "Negative Binomial", href: "/discrete/negative-binomial", why: "It extends the Geometric model to waiting for several successes.", checks: ["Wait for r successes", "Independent trials", "Constant p"] },
   ],
   measurement: [
-    { question: "Every value in a finite interval is equally likely", name: "Continuous Uniform", href: "/continuous#continuous-uniform", why: "Probability depends only on interval length inside [a,b].", checks: ["Bounded interval", "Constant density"] },
-    { question: "Values cluster symmetrically around a mean", name: "Normal", href: "/continuous#normal", why: "A bell-shaped model is appropriate for many measurements produced by many small effects.", checks: ["Continuous variable", "Roughly symmetric", "Tails plausible"] },
-    { question: "The value is already measured in standard deviations", name: "Standard Normal", href: "/continuous#standard-normal", why: "A z-score describes signed distance from the mean in standard-deviation units.", checks: ["Mean 0", "Variance 1", "Value is a z-score"] },
-    { question: "A custom non-negative density is given", name: "General continuous random variable", href: "/continuous#general-continuous", why: "Use the supplied PDF and integrate it to obtain probabilities and moments.", checks: ["Density is non-negative", "Total area is 1"] },
+    { question: "Every value in a finite interval is equally likely", name: "Continuous Uniform", href: "/continuous/continuous-uniform", why: "Probability depends only on interval length inside [a,b].", checks: ["Bounded interval", "Constant density"] },
+    { question: "Values cluster symmetrically around a mean", name: "Normal", href: "/continuous/normal", why: "A bell-shaped model is appropriate for many measurements produced by many small effects.", checks: ["Continuous variable", "Roughly symmetric", "Tails plausible"] },
+    { question: "The value is already measured in standard deviations", name: "Standard Normal", href: "/continuous/standard-normal", why: "A z-score describes signed distance from the mean in standard-deviation units.", checks: ["Mean 0", "Variance 1", "Value is a z-score"] },
+    { question: "A custom non-negative density is given", name: "General continuous random variable", href: "/continuous/general-continuous", why: "Use the supplied PDF and integrate it to obtain probabilities and moments.", checks: ["Density is non-negative", "Total area is 1"] },
   ],
   statistic: [
-    { question: "A sum of squared standardised discrepancies", name: "Chi-squared", href: "/continuous#chi-squared", why: "χ² models squared Normal components and appears in goodness-of-fit and variance tests.", checks: ["Positive statistic", "Correct degrees of freedom", "Usually a right tail"] },
-    { question: "A mean divided by an estimated standard error", name: "t distribution", href: "/continuous#t", why: "Use t when population variance is unknown, especially for a small Normal sample.", checks: ["σ unknown", "Use n−1 df", "Normal/large-sample justification"] },
-    { question: "A ratio of two independent sample variances", name: "F distribution", href: "/continuous#f", why: "F models an ordered ratio of independent variance estimates.", checks: ["Two independent samples", "Normal populations", "df order matches ratio"] },
+    { question: "A sum of squared standardised discrepancies", name: "Chi-squared", href: "/continuous/chi-squared", why: "χ² models squared Normal components and appears in goodness-of-fit and variance tests.", checks: ["Positive statistic", "Correct degrees of freedom", "Usually a right tail"] },
+    { question: "A mean divided by an estimated standard error", name: "t distribution", href: "/continuous/t", why: "Use t when population variance is unknown, especially for a small Normal sample.", checks: ["σ unknown", "Use n−1 df", "Normal/large-sample justification"] },
+    { question: "A ratio of two independent sample variances", name: "F distribution", href: "/continuous/f", why: "F models an ordered ratio of independent variance estimates.", checks: ["Two independent samples", "Normal populations", "df order matches ratio"] },
   ],
 };
 

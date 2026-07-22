@@ -6,7 +6,7 @@ import { ExplorerProvider } from "@/components/ExplorerProvider";
 
 export const metadata: Metadata = {
   title: { default: "Edexcel Distributions Explorer", template: "%s · Distributions Explorer" },
-  description: "An interactive Edexcel Further Maths statistics laboratory for distributions, tests, approximations and exam practice.",
+  description: "An interactive Edexcel Further Maths statistics laboratory for distributions, tests and approximations.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

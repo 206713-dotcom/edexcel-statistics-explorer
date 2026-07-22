@@ -9,12 +9,11 @@ An interactive, responsive revision laboratory covering statistical distribution
 - Probability shading, live moments, graph zoom/pan controls, formula cards, quizzes, exam pitfalls and copyable results
 - Poisson and Normal approximations to Binomial, a CLT simulator, independent Normal combinations, Poisson sums and PGFs
 - Ten hypothesis-test calculators with test statistics, degrees of freedom, p-values and contextual conclusions
-- Generated exam questions at three difficulties with progressive hints, worked solutions, score and streak tracking
 - A distribution decision lab, a hypothesis-test decision tree and a connected formula map
 - Five-step guided lessons, Edexcel-style mark points and a local mistake detector for every distribution
-- Exam self-marking with marks earned/lost, targeted feedback and recommended next revision links
 - Distribution comparison, parameter playground, formula sheet, global search, dark mode, favourites and a revision checklist
-- Deferred rendering for graph-heavy modules so long distribution pages load smoothly
+- A dedicated page for every model, with separate Discrete and Continuous directories
+- Deferred rendering for graph-heavy modules so model pages load smoothly
 - Stable TypeScript implementations of the main PMFs, PDFs, CDFs and inverse CDF helpers, with unit tests
 
 ## Run locally
@@ -47,4 +46,4 @@ npm run build
 
 `Geo(p)` is the number of trials up to and including the first success, so its support begins at 1. `NB(r,p)` is the trial number of the rth success. The interface labels these conventions explicitly because some textbooks instead count failures.
 
-All work runs locally in the browser. Favourites, progress, theme, score and streak are stored in `localStorage`; no API key or paid service is needed.
+All work runs locally in the browser. Favourites, revision progress and theme are stored in `localStorage`; no API key or paid service is needed.

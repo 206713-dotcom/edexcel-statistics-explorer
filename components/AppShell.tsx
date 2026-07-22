@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Atom, BarChart3, Beaker, BookOpenCheck, CheckCircle2, ChevronRight, ClipboardCheck, Compass,
+  Atom, BarChart3, Beaker, BookOpenCheck, CheckCircle2, ChevronRight, Compass,
   FlaskConical, Home, Layers3, Menu, Moon, Search, Sigma, Sun, TestTube2, X,
 } from "lucide-react";
 import clsx from "clsx";
@@ -13,11 +13,11 @@ import { distributions } from "@/lib/distributions";
 
 const homeItem = { href: "/", label: "Lab home", icon: Home };
 
-const distributionItems = distributions.map(item => ({
-  href: `/${item.kind === "discrete" ? "discrete" : "continuous"}#${item.id}`,
-  label: item.name,
-  icon: item.kind === "discrete" ? BarChart3 : Beaker,
-}));
+const distributionItems = [
+  ...distributions.filter(item => item.kind === "discrete").map(item => ({ href: `/discrete/${item.id}`, label: item.name, icon: BarChart3 })),
+  { href: "/continuous/general-continuous", label: "General Continuous", icon: Beaker },
+  ...distributions.filter(item => item.kind === "continuous").map(item => ({ href: `/continuous/${item.id}`, label: item.name, icon: Beaker })),
+];
 
 const toolItems = [
   { href: "/model-chooser", label: "Find a model", icon: Compass },
@@ -26,7 +26,6 @@ const toolItems = [
   { href: "/compare", label: "Compare", icon: Atom },
   { href: "/playground", label: "Playground", icon: FlaskConical },
   { href: "/formula-sheet", label: "Formula sheet", icon: Sigma },
-  { href: "/exam-practice", label: "Exam practice", icon: ClipboardCheck },
   { href: "/progress", label: "Revision progress", icon: BookOpenCheck },
 ];
 
