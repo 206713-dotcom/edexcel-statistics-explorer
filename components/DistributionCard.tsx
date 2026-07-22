@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { InlineMath } from "react-katex";
 import {
-  Bookmark, BookmarkCheck, Calculator, Check, Clipboard, Info, Lightbulb, RotateCcw, TriangleAlert,
+  ArrowLeftRight, Bookmark, BookmarkCheck, Calculator, Check, Clipboard, Info, Lightbulb, RotateCcw, TriangleAlert,
 } from "lucide-react";
 import clsx from "clsx";
 import { distributionInverseCdf, type DistributionDefinition, type Params } from "@/lib/distributions";
@@ -43,6 +43,7 @@ export function DistributionCard({ distribution, index = 0 }: { distribution: Di
   const defaults = useMemo(() => Object.fromEntries(distribution.parameters.map(parameter => [parameter.key, parameter.default])), [distribution]);
   const [params, setParams] = useState<Params>(defaults);
   const [baselineParams, setBaselineParams] = useState<Params | null>(null);
+  const [beforeAfterEnabled, setBeforeAfterEnabled] = useState(false);
   const [motionInProgress, setMotionInProgress] = useState(false);
   const initialDomain = distribution.domain(defaults);
   const [view, setView] = useState<"density" | "cdf">("density");
@@ -71,9 +72,19 @@ export function DistributionCard({ distribution, index = 0 }: { distribution: Di
   const activeScenario = scenarios.find(scenario => scenario.id === activeScenarioId);
 
   const updateParam = (key: string, value: number) => setParams(current => ({ ...current, [key]: value }));
-  const captureBaseline = () => setBaselineParams({ ...params });
-  const beginInteraction = () => { captureBaseline(); setMotionInProgress(true); };
+  const captureBaseline = () => { if (beforeAfterEnabled) setBaselineParams({ ...params }); };
+  const beginInteraction = () => { captureBaseline(); setMotionInProgress(beforeAfterEnabled); };
   const endInteraction = () => setMotionInProgress(false);
+  const toggleBeforeAfter = () => {
+    if (beforeAfterEnabled) {
+      setBeforeAfterEnabled(false);
+      setBaselineParams(null);
+      setMotionInProgress(false);
+      return;
+    }
+    setBaselineParams({ ...params });
+    setBeforeAfterEnabled(true);
+  };
   const loadScenario = (scenario: ScenarioPreset) => {
     captureBaseline();
     setParams({ ...defaults, ...scenario.params });
@@ -125,7 +136,7 @@ export function DistributionCard({ distribution, index = 0 }: { distribution: Di
             {validityError && <p role="alert" className="mt-2 flex items-center gap-2 rounded-lg bg-rose-50 p-2 text-xs font-bold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300"><TriangleAlert size={15} />{validityError}</p>}
           </div>
 
-          <ParameterMotionLab parameters={distribution.parameters} params={params} onBeforeChange={captureBaseline} onChange={updateParam} onAnimationChange={setMotionInProgress} />
+          <ParameterMotionLab parameters={distribution.parameters} params={params} onBeforeChange={captureBaseline} onChange={updateParam} onAnimationChange={value => setMotionInProgress(beforeAfterEnabled && value)} />
 
           <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3 2xl:grid-cols-1">
             <MetricCard label="Mean E(X)" value={distribution.mean(params)} tone="bg-gradient-to-br from-slate-900 to-blue-950" />
@@ -139,12 +150,15 @@ export function DistributionCard({ distribution, index = 0 }: { distribution: Di
         <div className="min-w-0 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div><h3 className="font-extrabold">Interactive graph</h3><p className="mt-0.5 text-xs text-slate-500">Hover for values · use controls to zoom and pan</p></div>
-            <div className="flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800" role="group" aria-label="Graph view">
-              {(["density", "cdf"] as const).map(option => <button key={option} onClick={() => setView(option)} className={clsx("rounded-lg px-3 py-1.5 text-xs font-extrabold transition", view === option ? "bg-white text-blue-700 shadow-sm dark:bg-slate-700 dark:text-blue-200" : "text-slate-500")} aria-pressed={view === option}>{option === "density" ? symbol : "CDF"}</button>)}
+            <div className="flex flex-wrap items-center gap-2">
+              {distribution.parameters.length > 0 && <button type="button" role="switch" aria-checked={beforeAfterEnabled} onClick={toggleBeforeAfter} className={clsx("flex h-10 items-center gap-2 rounded-xl border px-3 text-xs font-extrabold transition", beforeAfterEnabled ? "border-amber-300 bg-amber-50 text-amber-800 shadow-sm dark:border-amber-800 dark:bg-amber-950/35 dark:text-amber-200" : "border-slate-200 bg-white text-slate-500 hover:border-blue-300 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300")}><ArrowLeftRight size={15} /><span>Before &amp; now</span><span className={clsx("relative h-5 w-9 rounded-full transition", beforeAfterEnabled ? "bg-amber-500" : "bg-slate-300 dark:bg-slate-600")}><span className={clsx("absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform", beforeAfterEnabled ? "translate-x-[18px]" : "translate-x-0.5")} /></span><span className="w-6 text-left text-[10px] uppercase">{beforeAfterEnabled ? "On" : "Off"}</span></button>}
+              <div className="flex rounded-xl bg-slate-100 p-1 dark:bg-slate-800" role="group" aria-label="Graph view">
+                {(["density", "cdf"] as const).map(option => <button key={option} onClick={() => setView(option)} className={clsx("rounded-lg px-3 py-1.5 text-xs font-extrabold transition", view === option ? "bg-white text-blue-700 shadow-sm dark:bg-slate-700 dark:text-blue-200" : "text-slate-500")} aria-pressed={view === option}>{option === "density" ? symbol : "CDF"}</button>)}
+              </div>
             </div>
           </div>
-          {!validityError && <LazyMount minHeight={520} label={`${distribution.name} graph`}><ProbabilityGraph distribution={distribution} params={params} baselineParams={baselineParams} motionInProgress={motionInProgress} view={view} interval={interval} /></LazyMount>}
-          <DistributionChangePanel distribution={distribution} before={baselineParams} after={params} />
+          {!validityError && <LazyMount minHeight={520} label={`${distribution.name} graph`}><ProbabilityGraph distribution={distribution} params={params} baselineParams={beforeAfterEnabled ? baselineParams : null} motionInProgress={beforeAfterEnabled && motionInProgress} view={view} interval={interval} /></LazyMount>}
+          {beforeAfterEnabled && <DistributionChangePanel distribution={distribution} before={baselineParams} after={params} />}
           <LazyMount minHeight={360} label={`${distribution.name} understanding lab`}><DistributionUnderstandingLab distribution={distribution} params={params} /></LazyMount>
           <LazyMount minHeight={110} label={`${distribution.name} guided lesson`}><DistributionGuidedLesson distributionId={distribution.id} /></LazyMount>
 
